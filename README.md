@@ -1,6 +1,6 @@
 # Gestión comercial básica
 
-Aplicación web local con formularios para gestionar clientes, productos y pedidos usando Flask y SQLite.
+Aplicación web local con un diseño moderno y adaptable para gestionar clientes, productos y pedidos mediante Flask y SQLite.
 
 ## Requisitos e instalación
 
@@ -16,7 +16,11 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-También puedes iniciar con doble clic en `inicio.bat` si creaste ese archivo siguiendo las instrucciones proporcionadas. Abre <http://127.0.0.1:5000> y deja la consola abierta mientras usas la aplicación.
+También puedes iniciar con doble clic en `inicio.bat` si creaste ese archivo. Abre <http://127.0.0.1:5000> y deja la consola abierta mientras usas la aplicación.
+
+## Diseño moderno
+
+La interfaz incluye navegación superior fija, fondo con degradados suaves, tarjetas del panel principal, botones claros, tablas adaptables y formularios accesibles con estados de foco visibles.
 
 ## Funcionalidades
 
@@ -27,6 +31,6 @@ También puedes iniciar con doble clic en `inicio.bat` si creaste ese archivo si
 - Validación de stock al añadir líneas. El stock no se descuenta automáticamente.
 - Protección CSRF básica en formularios de escritura y relaciones con claves foráneas.
 
-Los datos se guardan en `instance/contacts.sqlite3`. La aplicación crea las tablas nuevas automáticamente y conserva la tabla de contactos anterior. El precio usado para los subtotales es el precio actual del catálogo; editar el precio de un producto cambia los subtotales mostrados en pedidos anteriores.
+Los datos se guardan en `instance/contacts.sqlite3`. La aplicación crea las tablas automáticamente y conserva la tabla de contactos anterior.
 
 > Está pensada para uso local. No la publiques en Internet tal cual. Para un entorno real, configura una clave secreta fuerte en `SECRET_KEY` y aplica medidas adicionales de seguridad y despliegue.
