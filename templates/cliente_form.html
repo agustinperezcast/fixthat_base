@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if editing else 'Nuevo' }} cliente · Gestión comercial{% endblock %}
+{% block content %}<section class="form-card"><h1>{{ 'Editar cliente' if editing else 'Nuevo cliente' }}</h1><form method="post" class="contact-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label for="Nombre">Nombre *</label><input id="Nombre" name="Nombre" required maxlength="120" value="{{ row['Nombre'] if row else '' }}">
+<label for="Apellidos">Apellidos</label><input id="Apellidos" name="Apellidos" maxlength="160" value="{{ row['Apellidos'] if row else '' }}">
+<label for="NIF_CIF">NIF/CIF</label><input id="NIF_CIF" name="NIF_CIF" maxlength="30" value="{{ row['NIF_CIF'] if row else '' }}">
+<label for="Direccion">Dirección</label><input id="Direccion" name="Direccion" maxlength="250" value="{{ row['Direccion'] if row else '' }}">
+<label for="Telefono">Teléfono</label><input id="Telefono" name="Telefono" type="tel" maxlength="40" value="{{ row['Telefono'] if row else '' }}">
+<label for="Email">Email</label><input id="Email" name="Email" type="email" maxlength="254" value="{{ row['Email'] if row else '' }}">
+<div class="form-actions"><button class="button button-primary">Guardar</button><a class="button" href="{{ url_for('clientes') }}">Cancelar</a></div></form></section>{% endblock %}

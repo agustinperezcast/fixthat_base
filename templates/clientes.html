@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Clientes · Gestión comercial{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><h1>Clientes</h1><p class="muted">Datos de contacto de tus clientes.</p></div><a class="button button-primary" href="{{ url_for('cliente_form') }}">Añadir cliente</a></div>
+  {% if rows %}<div class="table-wrap"><table><thead><tr><th>Nombre</th><th>NIF/CIF</th><th>Teléfono</th><th>Email</th><th>Acciones</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td data-label="Nombre">{{ row.Nombre }} {{ row.Apellidos }}</td><td data-label="NIF/CIF">{{ row.NIF_CIF or '—' }}</td><td data-label="Teléfono">{{ row.Telefono or '—' }}</td><td data-label="Email">{{ row.Email or '—' }}</td><td data-label="Acciones" class="actions"><a class="button button-small" href="{{ url_for('cliente_form', client_id=row.ID_Cliente) }}">Editar</a><form method="post" action="{{ url_for('cliente_delete', client_id=row.ID_Cliente) }}" onsubmit="return confirm('¿Eliminar este cliente?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-small button-danger">Eliminar</button></form></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<section class="empty-state"><h2>Aún no hay clientes</h2><p class="muted">Añade un cliente para empezar a crear pedidos.</p></section>{% endif %}
+{% endblock %}

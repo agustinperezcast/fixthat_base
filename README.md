@@ -1,44 +1,32 @@
-# Gestor básico de contactos
+# Gestión comercial básica
 
-Aplicación web local para practicar operaciones CRUD con formularios y SQLite: crear, consultar, editar y eliminar registros.
+Aplicación web local con formularios para gestionar clientes, productos y pedidos usando Flask y SQLite.
 
-## Requisitos
+## Requisitos e instalación
 
-- Python 3.9 o posterior
-- `pip` (incluido normalmente con Python)
+- Python 3.9 o posterior.
+- SQLite está incluido con Python; no hace falta instalar un servidor de base de datos.
 
-SQLite viene incluido con Python; no hace falta instalar ni configurar un servidor de base de datos.
+En Windows PowerShell, abre la carpeta del proyecto y ejecuta:
 
-## Instalación y ejecución
-
-Abre una terminal en la carpeta del proyecto y ejecuta:
-
-```bash
+```powershell
 python -m venv .venv
-```
-
-Activa el entorno virtual:
-
-- **Windows (PowerShell):** `.venv\\Scripts\\Activate.ps1`
-- **Windows (CMD):** `.venv\\Scripts\\activate.bat`
-- **macOS/Linux:** `source .venv/bin/activate`
-
-Instala Flask y ejecuta la aplicación:
-
-```bash
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-Abre <http://127.0.0.1:5000> en el navegador. La base de datos se crea automáticamente en `instance/contacts.sqlite3`.
+También puedes iniciar con doble clic en `inicio.bat` si creaste ese archivo siguiendo las instrucciones proporcionadas. Abre <http://127.0.0.1:5000> y deja la consola abierta mientras usas la aplicación.
 
-## Qué incluye
+## Funcionalidades
 
-- Listado de contactos.
-- Formulario para crear y editar registros.
-- Eliminación con confirmación.
-- Validación del nombre obligatorio.
-- Consultas SQLite parametrizadas.
-- Protección CSRF básica en formularios de escritura.
+- Clientes: nombre, apellidos, NIF/CIF, dirección, teléfono y email.
+- Productos: nombre, categoría, precio unitario y stock entero.
+- Pedidos: cliente, fecha y estado (Pendiente, Pagado o Enviado).
+- Detalles de pedido: productos y cantidades; subtotal calculado con el precio unitario actual.
+- Validación de stock al añadir líneas. El stock no se descuenta automáticamente.
+- Protección CSRF básica en formularios de escritura y relaciones con claves foráneas.
 
-> Esta aplicación está pensada para ejecutarse localmente. No la publiques en Internet tal cual. Si la adaptas para un entorno real, configura una clave secreta fuerte en la variable de entorno `SECRET_KEY` y añade las medidas de seguridad y despliegue apropiadas.
+Los datos se guardan en `instance/contacts.sqlite3`. La aplicación crea las tablas nuevas automáticamente y conserva la tabla de contactos anterior. El precio usado para los subtotales es el precio actual del catálogo; editar el precio de un producto cambia los subtotales mostrados en pedidos anteriores.
+
+> Está pensada para uso local. No la publiques en Internet tal cual. Para un entorno real, configura una clave secreta fuerte en `SECRET_KEY` y aplica medidas adicionales de seguridad y despliegue.

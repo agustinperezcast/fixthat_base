@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Inicio · Gestión comercial{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><h1>Gestión comercial</h1><p class="muted">Administra clientes, productos y pedidos.</p></div></div>
+  <section class="dashboard-grid">
+    <a class="dashboard-card" href="{{ url_for('clientes') }}"><h2>Clientes</h2><p>Consulta y administra tus clientes.</p><strong>{{ counts.clientes }} registrados</strong></a>
+    <a class="dashboard-card" href="{{ url_for('productos') }}"><h2>Productos</h2><p>Gestiona precios y stock.</p><strong>{{ counts.productos }} registrados</strong></a>
+    <a class="dashboard-card" href="{{ url_for('pedidos') }}"><h2>Pedidos</h2><p>Crea pedidos y añade productos.</p><strong>{{ counts.pedidos }} registrados</strong></a>
+  </section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if editing else 'Nuevo' }} pedido · Gestión comercial{% endblock %}
+{% block content %}<section class="form-card"><h1>{{ 'Editar pedido' if editing else 'Nuevo pedido' }}</h1>{% if clients %}<form method="post" class="contact-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label for="ID_Cliente">Cliente *</label><select id="ID_Cliente" name="ID_Cliente" required>{% for client in clients %}<option value="{{ client.ID_Cliente }}" {% if row and row['ID_Cliente']|string == client.ID_Cliente|string %}selected{% endif %}>{{ client.Nombre }} {{ client.Apellidos }}</option>{% endfor %}</select>
+<label for="Fecha_Pedido">Fecha del pedido *</label><input id="Fecha_Pedido" name="Fecha_Pedido" type="date" required value="{{ row['Fecha_Pedido'] if row else today }}">
+<label for="Estado">Estado *</label><select id="Estado" name="Estado">{% for status in statuses %}<option {% if (row['Estado'] if row else 'Pendiente') == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+<div class="form-actions"><button class="button button-primary">Guardar</button><a class="button" href="{{ url_for('pedidos') }}">Cancelar</a></div></form>{% else %}<p>Antes de crear pedidos, <a href="{{ url_for('cliente_form') }}">añade un cliente</a>.</p>{% endif %}</section>{% endblock %}
