@@ -1,4 +1,27 @@
 {% extends 'base.html' %}
 {% block title %}Productos · Gestión comercial{% endblock %}
-{% block content %}<div class="page-heading"><div><h1>Productos</h1><p class="muted">Catálogo, precios y existencias.</p></div><a class="button button-primary" href="{{ url_for('producto_form') }}">Añadir producto</a></div>
-{% if rows %}<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio unitario</th><th>Stock actual</th><th>Acciones</th></tr></thead><tbody>{% for row in rows %}<tr><td data-label="Producto">{{ row.Nombre_Producto }}</td><td data-label="Categoría">{{ row.Categoria or '—' }}</td><td data-label="Precio unitario">{{ '%.2f'|format(row.Precio_Unitario) }}</td><td data-label="Stock actual">{{ row.Stock_Actual }}</td><td data-label="Acciones" class="actions"><a class="button button-small" href="{{ url_for('producto_form', product_id=row.ID_Producto) }}">Editar</a><form method="post" action="{{ url_for('producto_delete', product_id=row.ID_Producto) }}" onsubmit="return confirm('¿Eliminar este producto?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-small button-danger">Eliminar</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<section class="empty-state"><h2>Aún no hay productos</h2><p class="muted">Añade productos antes de incluirlos en pedidos.</p></section>{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Productos</h1><p class="muted">Catálogo, precios y existencias.</p></div>
+  <a class="button button-primary" href="{{ url_for('producto_form') }}">Añadir producto</a>
+</div>
+
+<section class="sculpture-gallery" aria-labelledby="sculpture-gallery-title">
+  <div class="gallery-heading">
+    <div><h2 id="sculpture-gallery-title">Imágenes de Esculturas</h2><p class="muted">Galería sincronizada desde el catálogo de Esculturas.</p></div>
+    <span id="sculpture-gallery-status" class="gallery-status" role="status">Cargando imágenes…</span>
+  </div>
+  <div id="sculpture-gallery" class="sculpture-grid" aria-live="polite"></div>
+</section>
+<script src="{{ url_for('static', filename='esculturas.js') }}" defer></script>
+
+<div class="page-heading products-heading"><div><h2>Inventario local</h2><p class="muted">Productos y existencias guardados en esta aplicación.</p></div></div>
+{% if rows %}
+<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio unitario</th><th>Stock actual</th><th>Acciones</th></tr></thead><tbody>
+{% for row in rows %}<tr>
+<td data-label="Producto">{{ row.Nombre_Producto }}</td><td data-label="Categoría">{{ row.Categoria or '—' }}</td><td data-label="Precio unitario">{{ '%.2f'|format(row.Precio_Unitario) }}</td><td data-label="Stock actual">{{ row.Stock_Actual }}</td>
+<td data-label="Acciones" class="actions"><a class="button button-small" href="{{ url_for('producto_form', product_id=row.ID_Producto) }}">Editar</a><form method="post" action="{{ url_for('producto_delete', product_id=row.ID_Producto) }}" onsubmit="return confirm('¿Eliminar este producto?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-small button-danger">Eliminar</button></form></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<section class="empty-state"><h2>Aún no hay productos</h2><p class="muted">Añade productos para gestionar tu inventario local.</p></section>{% endif %}
+{% endblock %}
