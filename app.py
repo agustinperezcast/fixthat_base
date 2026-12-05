@@ -4,18 +4,19 @@ import secrets
 import sqlite3
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 
 
 BASE_DIR = Path(__file__).resolve().parent
 STATUSES = ("Pendiente", "Pagado", "Enviado")
+SCULPTURE_IMAGE_PREFIX = "https://raw.githubusercontent.com/agustinperezcast/esculturas/"
 
 
 def create_app():
     app = Flask(__name__, instance_path=str(BASE_DIR / "instance"))
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-this-secret")
-    # Keep the existing file so a user's previous local database is not replaced.
     app.config["DATABASE"] = str(Path(app.instance_path) / "contacts.sqlite3")
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
@@ -39,7 +40,6 @@ def create_app():
 
     def initialize_database():
         with get_db() as db:
-            # Keep the original table for compatibility with existing local installations.
             db.execute("""CREATE TABLE IF NOT EXISTS contacts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
@@ -62,7 +62,8 @@ def create_app():
                     Nombre_Producto TEXT NOT NULL,
                     Categoria TEXT NOT NULL DEFAULT '',
                     Precio_Unitario REAL NOT NULL DEFAULT 0 CHECK (Precio_Unitario >= 0),
-                    Stock_Actual INTEGER NOT NULL DEFAULT 0 CHECK (Stock_Actual >= 0)
+                    Stock_Actual INTEGER NOT NULL DEFAULT 0 CHECK (Stock_Actual >= 0),
+                    Imagenes TEXT NOT NULL DEFAULT ''
                 );
                 CREATE TABLE IF NOT EXISTS Pedidos (
                     ID_Pedido INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -81,12 +82,30 @@ def create_app():
                     FOREIGN KEY (ID_Producto) REFERENCES Productos(ID_Producto) ON DELETE RESTRICT
                 );
             """)
+            product_columns = {column[1] for column in db.execute("PRAGMA table_info(Productos)")}
+            if "Imagenes" not in product_columns:
+                db.execute("ALTER TABLE Productos ADD COLUMN Imagenes TEXT NOT NULL DEFAULT ''")
 
     def required_text(field, label):
         value = request.form.get(field, "").strip()
         if not value:
             raise ValueError(f"El campo {label} es obligatorio.")
         return value
+
+    def validated_sculpture_images(raw_value):
+        urls = []
+        for value in raw_value.splitlines():
+            image_url = value.strip()
+            if not image_url:
+                continue
+            parsed = urlparse(image_url)
+            if (parsed.scheme != "https" or parsed.netloc != "raw.githubusercontent.com"
+                    or not image_url.startswith(SCULPTURE_IMAGE_PREFIX)
+                    or not Path(parsed.path).suffix.lower() in {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"}):
+                raise ValueError("Selecciona imágenes del repositorio Esculturas usando la galería.")
+            if image_url not in urls:
+                urls.append(image_url)
+        return "\n".join(urls)
 
     @app.get("/")
     def index():
@@ -161,15 +180,16 @@ def create_app():
                         raise ValueError("El nombre del producto es obligatorio.")
                     price = float(request.form.get("Precio_Unitario", "0").replace(",", "."))
                     stock = int(request.form.get("Stock_Actual", "0"))
+                    image_urls = validated_sculpture_images(request.form.get("Imagenes", ""))
                     if price < 0 or stock < 0:
                         raise ValueError("El precio y el stock no pueden ser negativos.")
                 except ValueError as exc:
                     flash(str(exc) or "Introduce un precio y un stock válidos.", "error")
                     return render_template("producto_form.html", row=request.form, editing=bool(product_id)), 400
                 if product_id:
-                    db.execute("UPDATE Productos SET Nombre_Producto=?, Categoria=?, Precio_Unitario=?, Stock_Actual=? WHERE ID_Producto=?", (name, category, price, stock, product_id))
+                    db.execute("UPDATE Productos SET Nombre_Producto=?, Categoria=?, Precio_Unitario=?, Stock_Actual=?, Imagenes=? WHERE ID_Producto=?", (name, category, price, stock, image_urls, product_id))
                 else:
-                    db.execute("INSERT INTO Productos (Nombre_Producto, Categoria, Precio_Unitario, Stock_Actual) VALUES (?, ?, ?, ?)", (name, category, price, stock))
+                    db.execute("INSERT INTO Productos (Nombre_Producto, Categoria, Precio_Unitario, Stock_Actual, Imagenes) VALUES (?, ?, ?, ?, ?)", (name, category, price, stock, image_urls))
                 flash("Producto guardado correctamente.", "success")
                 return redirect(url_for("productos"))
         return render_template("producto_form.html", row=row, editing=bool(product_id))

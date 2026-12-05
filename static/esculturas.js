@@ -1,83 +1,111 @@
-/*
- * Galería de imágenes gestionadas en el repositorio esculturas.
- * No usa datos personales ni realiza operaciones de compra.
- */
-
+/* Galería de miniaturas leídas del repositorio público esculturas. */
 (() => {
   "use strict";
-
-  const GALLERY_CONTAINER_ID = "sculpture-gallery";
+  const CONTAINER_ID = "sculpture-gallery";
   const STATUS_ID = "sculpture-gallery-status";
-  const REPOSITORY_API = "https://api.github.com/repos/agustinperezcast/esculturas/contents";
+  const IMAGE_API = "https://api.github.com/repos/agustinperezcast/esculturas/contents";
+  const IMAGE_PREFIX = "https://raw.githubusercontent.com/agustinperezcast/esculturas/";
+  const IMAGE_EXTENSIONS = /\.(jpe?g|png|gif|webp|avif)$/i;
+
+  const getField = () => document.getElementById("Imagenes");
+  const isPicker = container => container.dataset.picker === "true";
+  const selectedUrls = () => (getField()?.value || "").split(/\r?\n/).map(url => url.trim()).filter(Boolean);
+
+  function updateSelectedPreview() {
+    const preview = document.getElementById("selected-image-preview");
+    if (!preview) return;
+    preview.replaceChildren();
+    selectedUrls().forEach((url, index) => {
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = `Imagen seleccionada ${index + 1}`;
+      image.className = "selected-thumbnail";
+      image.loading = "lazy";
+      preview.appendChild(image);
+    });
+  }
 
   function setStatus(message) {
     const status = document.getElementById(STATUS_ID);
     if (status) status.textContent = message;
   }
 
-  function isImageFile(item) {
-    return item.type === "file" && /\.(jpe?g|png|gif|webp|avif)$/i.test(item.name);
+  function makeCard(file, picker) {
+    const imageUrl = file.download_url;
+    const card = document.createElement(picker ? "button" : "article");
+    card.className = picker ? "sculpture-card sculpture-choice" : "sculpture-card";
+    if (picker) {
+      card.type = "button";
+      card.dataset.imageUrl = imageUrl;
+      card.setAttribute("aria-pressed", String(selectedUrls().includes(imageUrl)));
+      if (selectedUrls().includes(imageUrl)) card.classList.add("is-selected");
+    }
+
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = file.name;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.className = "sculpture-thumbnail";
+
+    const title = document.createElement("span");
+    title.className = "sculpture-filename";
+    title.textContent = file.name;
+    card.append(image, title);
+
+    if (!picker) {
+      card.addEventListener("click", () => window.open(imageUrl, "_blank", "noopener,noreferrer"));
+      card.tabIndex = 0;
+      card.setAttribute("role", "link");
+    }
+    return card;
   }
 
   async function loadGallery() {
-    const container = document.getElementById(GALLERY_CONTAINER_ID);
+    const container = document.getElementById(CONTAINER_ID);
     if (!container) return;
-
+    const picker = isPicker(container);
     try {
-      const response = await fetch(REPOSITORY_API, {
-        headers: { "Accept": "application/vnd.github+json" }
-      });
-
-      if (!response.ok) {
-        throw new Error(`GitHub respondió con ${response.status}`);
-      }
-
-      const entries = await response.json();
-      const images = entries.filter(isImageFile);
-
+      const response = await fetch(IMAGE_API, { headers: { Accept: "application/vnd.github+json" } });
+      if (!response.ok) throw new Error(`GitHub respondió con ${response.status}`);
+      const files = (await response.json()).filter(file =>
+        file.type === "file" && IMAGE_EXTENSIONS.test(file.name) && file.download_url?.startsWith(IMAGE_PREFIX)
+      );
       container.replaceChildren();
-
-      if (!images.length) {
+      if (!files.length) {
         setStatus("No se encontraron imágenes");
-        container.innerHTML = '<p class="muted">Todavía no hay imágenes en el repositorio Esculturas.</p>';
+        container.textContent = "No hay imágenes disponibles en el repositorio Esculturas.";
         return;
       }
-
-      for (const image of images) {
-        const card = document.createElement("article");
-        card.className = "sculpture-card";
-
-        const link = document.createElement("a");
-        link.href = image.download_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        const picture = document.createElement("img");
-        picture.src = image.download_url;
-        picture.alt = "Imagen gestionada en Esculturas";
-        picture.loading = "lazy";
-        picture.decoding = "async";
-        picture.referrerPolicy = "no-referrer";
-
-        const title = document.createElement("h3");
-        title.textContent = image.name;
-
-        link.appendChild(picture);
-        card.append(link, title);
-        container.appendChild(card);
-      }
-
-      setStatus(`${images.length} ${images.length === 1 ? "imagen" : "imágenes"}`);
+      files.forEach(file => container.appendChild(makeCard(file, picker)));
+      setStatus(`${files.length} ${files.length === 1 ? "imagen" : "imágenes"} disponibles`);
+      updateSelectedPreview();
     } catch (error) {
       console.error("No se pudo cargar la galería de Esculturas:", error);
       setStatus("Galería no disponible");
-      container.innerHTML = '<p class="muted">No fue posible consultar las imágenes. Comprueba tu conexión a Internet.</p>';
+      container.textContent = "No se pudieron cargar las imágenes. Comprueba tu conexión a Internet.";
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", loadGallery);
-  } else {
-    loadGallery();
-  }
+  document.addEventListener("click", event => {
+    const choice = event.target.closest(".sculpture-choice");
+    if (!choice) return;
+    const field = getField();
+    if (!field) return;
+    const url = choice.dataset.imageUrl;
+    const urls = selectedUrls();
+    const exists = urls.includes(url);
+    const updated = exists ? urls.filter(item => item !== url) : [...urls, url];
+    field.value = updated.join("\n");
+    choice.classList.toggle("is-selected", !exists);
+    choice.setAttribute("aria-pressed", String(!exists));
+    updateSelectedPreview();
+  });
+
+  document.addEventListener("input", event => {
+    if (event.target.id === "Imagenes") updateSelectedPreview();
+  });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadGallery);
+  else loadGallery();
 })();
